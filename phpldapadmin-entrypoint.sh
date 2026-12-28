@@ -13,14 +13,14 @@ echo "OpenLDAP is ready!"
 if [ -z "$APP_KEY" ] || [ "$APP_KEY" = "base64:SomeRandomString" ]; then
     echo "Generating new APP_KEY..."
     APP_KEY=$(php artisan key:generate --show)
-    echo "Generated APP_KEY: $APP_KEY"
     touch /app/.env || { echo "Error: Cannot create .env file"; exit 1; }
     chown www-data:www-data /app/.env || echo "Warning: Failed to change ownership of .env"
     chmod 664 /app/.env || echo "Warning: Failed to change permissions of .env"
 
-    # Remove all existing APP_KEY lines, then add the new one at the top
+    # Remove all existing APP_KEY lines, then add the new one
     sed -i '/^APP_KEY=/d' /app/.env
-    sed -i '1iAPP_KEY='"$APP_KEY" /app/.env
+    # (sed's "1i" writes nothing to an empty file, so append instead)
+    echo "APP_KEY=$APP_KEY" >> /app/.env
 
     # Remove existing LDAP_ lines to avoid duplicates
     sed -i '/^LDAP_/d' /app/.env
@@ -31,7 +31,7 @@ APP_DEBUG=false
 LDAP_CONNECTION=ldap
 LDAP_HOST=openldap
 LDAP_USERNAME=cn=admin,dc=example,dc=org
-LDAP_PASSWORD=adminpassword
+LDAP_PASSWORD="$LDAP_PASSWORD"
 LDAP_PORT=1389
 LDAP_SSL=false
 LDAP_TLS=false
@@ -40,7 +40,7 @@ EOL
 
     export APP_KEY
 else
-    echo "Using provided APP_KEY: $APP_KEY"
+    echo "Using provided APP_KEY"
 fi
 
 

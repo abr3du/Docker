@@ -1,0 +1,4 @@
+.env
+certs/*.key
+phpldapadmin_logs/
+phpldapadmin_sessions/
