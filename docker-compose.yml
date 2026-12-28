@@ -45,7 +45,7 @@ services:
       LDAP_USE_SSL: "false"
       LDAP_USE_TLS: "false"
       LDAP_USERNAME: "cn=admin,dc=example,dc=org"
-      LDAP_PASSWORD: ${LDAP_ADMIN_PASSWORD}
+      LDAP_PASSWORD: ${LDAP_ADMIN_PASSWORD:?set it in .env}
       LDAP_CONNECTION: "ldap"
     volumes:
       - phpldapadmin_sessions:/app/storage/framework/sessions
